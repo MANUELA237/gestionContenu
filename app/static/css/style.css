@@ -1,0 +1,244 @@
+:root {
+    --primary-blue:#db891d;
+    --sidebar-bg: #db891d;
+    --bg-main: #e0dede;
+    --text-muted: #aeb1b4;
+    --border-color: #eee;
+}
+
+
+body, html {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+
+#wrapper {
+    display: flex;
+}
+
+
+.sidebar {
+    width: 230px;
+    min-height: 100vh;
+    background: #f58d08;
+    color: #fff;
+    transition: all 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 5px;
+}
+
+
+.sidebar .nav-item a {
+    color: #fff;
+}
+
+
+.sidebar .nav-item:hover a {
+    color: var(--primary-blue) !important;
+}
+
+
+.logo {
+    width: 100px;
+    max-width: 100%;
+    height: auto;
+    display: flex;
+    weight:14px;
+    padding-top: 15px;
+    padding-bottom: 25px;
+
+}
+
+
+.nav-menu {
+    list-style: none;
+    padding: 0;
+    margin-top: 78px;
+}
+
+.nav-item {
+    padding: 19px 25px;
+    transition: all 0.3s ease;
+}
+
+.nav-item:hover {
+    background-color: #fff;
+}
+
+.nav-item a {
+
+    color:  #000;
+    display: flex;
+    align-items: center;
+    font-size: 0.96rem;
+}
+
+.nav-item:hover a {
+    color: var(--primary-blue) !important;
+    font-weight: bold;
+}
+
+
+.navbar {
+    height: 80px;
+    background-color: #ooo;
+}
+
+.nav-horizontal {
+    display: flex;
+    gap: 30px;
+}
+
+
+
+.nav-item-top {
+    padding: 10px 20px;
+    border-radius: 9px;
+    transition: 0.3s;
+}
+
+.nav-item-top:hover {
+    background-color: #fff;
+}
+
+.nav-item-top a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.nav-item-top:hover a {
+    color:  #166534;
+}
+
+
+
+.search-box input {
+    width: 200px;
+    font-size: 0.85rem;
+}
+
+
+
+.stat-card, .activity-card {
+    background: #d9d9d9;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    transition: all 0.4s ease;
+}
+
+
+.stat-card {
+    padding: 15px;
+    cursor: pointer;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary-blue);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+}
+
+
+
+.icon-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.85rem;
+}
+
+
+.badge-custom {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+
+
+.activity-card {
+    padding: 15px;
+    height: 100%;
+}
+
+.activity-card h6 {
+    font-size: 0.9rem;
+    color: #333;
+}
+
+
+
+.table {
+    margin-bottom: 0;
+}
+
+.table td {
+    padding: 8px 0;
+    vertical-align: middle;
+}
+
+
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 70px;
+    }
+
+
+    .sidebar .content-logo span, .nav-item a span {
+        display: none;
+    }
+
+    .nav-item {
+        padding: 15px;
+        text-align: center;
+    }
+
+    .nav-item i {
+        margin: 0 !important;
+    }
+}
+
+
+.nav-item a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+
+.nav-item i {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+
+.nav-menu {
+    margin-top: 50px;
+}
+
+
+
+.content-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+

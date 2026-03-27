@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inscription - Gestion de Contenu</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}" />
+</head>
+<body>
+
+  <div class="login-container"> <!-- même container que login -->
+    <h2>Inscription</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flashes">
+          {% for message in messages %}
+            <li>{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Formulaire inscription -->
+    <form method="POST" action="{{ url_for('main.inscription') }}">
+      <div class="input-group">
+        <label>Nom</label>
+        <input type="text" name="nom" placeholder="Entrez votre nom" required />
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Entrez votre email" required />
+      </div>
+
+      <div class="input-group">
+        <label>Mot de passe</label>
+        <input type="password" name="password" placeholder="Entrez votre mot de passe" required />
+      </div>
+
+      <div class="input-group">
+        <label>Confirmer mot de passe</label>
+        <input type="password" name="confirmer" placeholder="Confirmez votre mot de passe" required />
+      </div>
+
+      <button type="submit">S'inscrire</button>
+    </form>
+
+    <!-- Lien retour login -->
+    <p class="inscription">
+      Vous avez déjà un <a href="{{ url_for('main.login') }}">compte ? Connectez-vous</a>
+    </p>
+
+    <div class="footer"></div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+<nav class="sidebar">
+
+    <div class="content-logo">
+        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" class="logo">
+    </div>
+
+    <ul class="nav-menu">
+
+        <li class="nav-item">
+            <a href="{{ url_for('main.dashboard') }}">
+                <i class="fas fa-tasks"></i>
+                <span>Gestion contenu</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ url_for('main.creation') }}">
+                <i class="fas fa-plus-square"></i>
+                <span>Création de contenu</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="#">
+                <i class="fas fa-file-export"></i>
+                <span>Contenus publiés</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="#">
+                <i class="fas fa-chart-line"></i>
+                <span>Statistiques</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="#">
+                <i class="fas fa-comments"></i>
+                <span>Commentaires</span>
+            </a>
+        </li>
+
+    </ul>
+
+</nav>

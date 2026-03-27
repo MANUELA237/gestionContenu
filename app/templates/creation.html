@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Création de contenu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/creation.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="creation-page chat-container">
+
+    <!-- GAUCHE : Chat -->
+    <div class="chat-main">
+        <h2>Bienvenue sur la page de création</h2>
+
+        <div class="chat-box" id="chatBox">
+            <div class="message bot">En quoi pouvons-nous vous aider ?</div>
+        </div>
+
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="Saisissez votre message...">
+            <button onclick="sendMessage()">↑</button>
+        </div>
+    </div>
+
+    <!-- DROITE : Actions et historique -->
+    <div class="right-panel col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-white fw-bold">Actions rapides</div>
+            <div class="card-body">
+                <button class="btn btn-warning mb-2">+ Nouveau contenu</button>
+                <input type="text" class="form-control" placeholder="Rechercher contenu">
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Historique</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item">Création article marketing</li>
+                    <li class="list-group-item">Prise de formation Odoo</li>
+                    <li class="list-group-item">Publication 8 Mars</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function sendMessage() {
+    let input = document.getElementById("messageInput");
+    let chat = document.getElementById("chatBox");
+    let userText = input.value.trim();
+    if (!userText) return;
+
+    // Message utilisateur
+    let messageUser = document.createElement("div");
+    messageUser.className = "message user";
+    messageUser.innerText = userText;
+    chat.appendChild(messageUser);
+    input.value = "";
+    chat.scrollTop = chat.scrollHeight;
+
+    // Appel API serveur pour générer le contenu
+    try {
+        const response = await fetch("/generate_content", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: userText })
+        });
+        const data = await response.json();
+
+        // Message du bot
+        let messageBot = document.createElement("div");
+        messageBot.className = "message bot";
+        messageBot.innerText = data.message;
+        chat.appendChild(messageBot);
+        chat.scrollTop = chat.scrollHeight;
+
+    } catch (err) {
+        console.error(err);
+        let messageBot = document.createElement("div");
+        messageBot.className = "message bot";
+        messageBot.innerText = "Erreur : impossible de générer le contenu.";
+        chat.appendChild(messageBot);
+        chat.scrollTop = chat.scrollHeight;
+    }
+}
+
+// Optionnel : envoyer avec la touche "Enter"
+document.getElementById("messageInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+{% endblock %}

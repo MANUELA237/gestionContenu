@@ -1,0 +1,101 @@
+*{
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+/* 🌌 Background moderne */
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: linear-gradient(135deg, #c59487, #7b5e96);
+}
+
+/* 🧊 Glass container */
+.login-container{
+  background: rgba(255, 253, 253, 0.26); /* transparent */
+  padding:40px;
+  border-radius:20px;
+  width:350px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  text-align:center;
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border:1px solid rgba(182, 158, 158, 0.2);
+}
+
+/* 📝 Titre */
+h2{
+  margin-bottom:20px;
+  color:#ff8c00;
+}
+
+/* 📦 Inputs */
+.input-group{
+  margin-bottom:15px;
+  text-align:left;
+}
+
+label{
+  font-size:14px;
+  font-weight:bold;
+  color:white;
+}
+
+/* ✏️ Input style moderne */
+input{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border-radius:8px;
+  border:none;
+  outline:none;
+  background:transparent;
+  border-bottom:1px solid rgba(255,255,255,0.5);
+  color:#ff8c00;
+  transition:0.3s;
+}
+
+input::placeholder{
+  color:rgba(255,255,255,0.6);
+}
+
+input:focus{
+  border-bottom:1px solid white;
+}
+
+/* 🔘 Button */
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:20px;
+  background:#ff8c00;
+  color:#333;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:15px;
+  transition:0.3s;
+}
+
+button:hover{
+  background:#ddd;
+}
+
+/* 🔗 Footer */
+.footer{
+  margin-top:15px;
+  font-size:13px;
+}
+
+.footer a{
+  color:#ff8c00;
+  text-decoration:none;
+}
+
+.footer a:hover{
+  text-decoration:underline;
+}
