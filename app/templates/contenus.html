@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Les contenus publiés</h2>
+
+    <table id="contenusTable" class="table table-bordered table-striped">
+        <thead style="background-color: orange; color: white;">
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Image</th>
+                <th>Auteur ID</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for c in contenus %}
+            <tr id="row-{{ c.id }}">
+                <td>{{ c.id }}</td>
+
+                <!-- 🔹 Titre reformulé uniquement -->
+                <td>{{ c.titre }}</td>
+
+                <!-- 🔹 Description complète -->
+               <td>
+    <span class="short-text">
+        {{ c.description.split()[:30] | join(' ') }}...
+    </span>
+
+    <span class="full-text" style="display:none;">
+        {{ c.description }}
+    </span>
+
+    <br>
+    <button class="btn btn-link p-0" onclick="toggleText(this)">
+        Voir plus
+    </button>
+</td>
+
+                <td>
+                    {% if c.date_creation %}
+                        {{ c.date_creation.strftime('%d/%m/%Y %H:%M') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>{{ c.statut }}</td>
+
+                <td>
+                    {% if c.image_url %}
+                        <img src="{{ c.image_url }}" alt="Image" style="width: 80px; height: auto;">
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td>{{ c.auteur_id }}</td>
+
+                <td>
+                    <button class="btn btn-danger btn-sm" onclick="supprimerContenu({{ c.id }})">
+                        🗑 Supprimer
+                    </button>
+
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" class="text-center text-danger">
+                    Aucun contenu publié
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#contenusTable').DataTable({
+        "order": [[0, "desc"]],
+        "language": {
+            "search": "Rechercher :",
+            "lengthMenu": "Afficher _MENU_ éléments",
+            "info": "Affichage de _START_ à _END_ sur _TOTAL_ éléments",
+            "paginate": {
+                "previous": "Précédent",
+                "next": "Suivant"
+            }
+        }
+    });
+});
+
+// 🔴 Suppression
+function supprimerContenu(id) {
+    if (!confirm("Supprimer ce contenu ?")) return;
+
+    fetch("/supprimer_contenu/" + id, { method: "DELETE" })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) document.getElementById("row-" + id).remove();
+            else alert("Erreur lors de la suppression");
+        });
+}
+
+
+    function toggleText(button) {
+    const td = button.parentElement;
+    const shortText = td.querySelector('.short-text');
+    const fullText = td.querySelector('.full-text');
+
+    if (fullText.style.display === "none") {
+        fullText.style.display = "inline";
+        shortText.style.display = "none";
+        button.innerText = "Voir moins";
+    } else {
+        fullText.style.display = "none";
+        shortText.style.display = "inline";
+        button.innerText = "Voir plus";
+    }
+}
+
+
+    function modifierContenu(description) {
+    // stocker temporairement
+    localStorage.setItem("contenu_a_modifier", description);
+
+    // redirection vers page création
+    window.location.href = "/creation";
+}
+
+</script>
+{% endblock %}

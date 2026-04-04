@@ -60,7 +60,7 @@ body, html {
 .nav-menu {
     list-style: none;
     padding: 0;
-    margin-top: 78px;
+    margin-top: 90px;
 }
 
 .nav-item {
@@ -72,13 +72,6 @@ body, html {
     background-color: #fff;
 }
 
-.nav-item a {
-
-    color:  #000;
-    display: flex;
-    align-items: center;
-    font-size: 0.96rem;
-}
 
 .nav-item:hover a {
     color: var(--primary-blue) !important;
@@ -86,17 +79,20 @@ body, html {
 }
 
 
-.navbar {
-    height: 80px;
-    background-color: #ooo;
-}
-
 .nav-horizontal {
     display: flex;
     gap: 30px;
+    width: 100%;
 }
 
-
+nav-item a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap; /* empêche le texte de passer à la ligne */
+    overflow: hidden;    /* masque le texte si la largeur est trop petite */
+    text-overflow: ellipsis; /* ajoute "..." si le texte dépasse */
+}
 
 .nav-item-top {
     padding: 10px 20px;
@@ -219,9 +215,29 @@ body, html {
     display: flex;
     align-items: center;
     gap: 12px;
+    white-space: nowrap; /* empêche le texte de passer à la ligne */
+    overflow: hidden;    /* masque le texte si la largeur est trop petite */
+    text-overflow: ellipsis; /* ajoute "..." si le texte dépasse */
 }
 
 
+/* Supprime complètement le soulignement sur les liens de la sidebar */
+.sidebar .nav-item a {
+    text-decoration: none; /* retire le soulignement */
+    color: #fff;
+}
+
+/* Même au hover, pas de soulignement */
+.sidebar .nav-item:hover a {
+    text-decoration: none;
+    color: var(--primary-blue);
+    font-weight: bold;
+}
+
+/* Au cas où, pour tous les liens dans la sidebar */
+.sidebar a {
+    text-decoration: none !important;
+}
 
 .nav-item i {
     font-size: 1.1rem;

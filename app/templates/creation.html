@@ -9,7 +9,6 @@
 {% block content %}
 <div class="creation-page chat-container">
 
-    <!-- GAUCHE : Chat -->
     <div class="chat-main">
         <h2>Bienvenue sur la page de création</h2>
 
@@ -23,17 +22,18 @@
         </div>
     </div>
 
-    <!-- DROITE : Actions et historique -->
     <div class="right-panel col-lg-4">
+
         <div class="card shadow-sm mb-3">
             <div class="card-header bg-white fw-bold">Actions rapides</div>
             <div class="card-body">
                 <button class="btn btn-warning mb-2">+ Nouveau contenu</button>
-                <input type="text" class="form-control" placeholder="Rechercher contenu">
+                <input type="text" class="form-control mb-2" placeholder="Rechercher contenu">
+                <button id="showDraftsBtn" class="btn btn-info btn-sm mt-2">Voir Brouillons 📂</button>
             </div>
         </div>
 
-        <div class="card shadow-sm">
+        <div class="card shadow-sm mb-3">
             <div class="card-header bg-white fw-bold">Historique</div>
             <div class="card-body">
                 <ul class="list-group list-group-flush small">
@@ -43,28 +43,41 @@
                 </ul>
             </div>
         </div>
-    </div>
 
+        <div id="approval" class="card shadow-sm">
+            <div class="card-header bg-white fw-bold">Validation</div>
+            <div class="card-body text-center">
+                <button id="draftBtn" class="btn btn-warning me-2">Brouillon 📝</button>
+                <button id="approveBtn" class="btn btn-success me-2">Approuver ✅</button>
+                <button id="modifyBtn" class="btn btn-outline-secondary">Modifier ✏️</button>
+            </div>
+        </div>
 </div>
 {% endblock %}
 
+
 {% block scripts %}
 <script>
+let originalInput = ""; // 🔹 Stocke le texte saisi avant envoi à l'IA
+
+// 🔹 Envoyer message à l'IA
 async function sendMessage() {
-    let input = document.getElementById("messageInput");
-    let chat = document.getElementById("chatBox");
-    let userText = input.value.trim();
+    const input = document.getElementById("messageInput");
+    const chat = document.getElementById("chatBox");
+    const userText = input.value.trim();
     if (!userText) return;
 
+    // Stocker le texte original pour le modifier plus tard
+    originalInput = userText;
+
     // Message utilisateur
-    let messageUser = document.createElement("div");
-    messageUser.className = "message user";
-    messageUser.innerText = userText;
-    chat.appendChild(messageUser);
+    const msgUser = document.createElement("div");
+    msgUser.className = "message user";
+    msgUser.innerText = userText;
+    chat.appendChild(msgUser);
     input.value = "";
     chat.scrollTop = chat.scrollHeight;
 
-    // Appel API serveur pour générer le contenu
     try {
         const response = await fetch("/generate_content", {
             method: "POST",
@@ -74,27 +87,126 @@ async function sendMessage() {
         const data = await response.json();
 
         // Message du bot
-        let messageBot = document.createElement("div");
-        messageBot.className = "message bot";
-        messageBot.innerText = data.message;
-        chat.appendChild(messageBot);
+        const msgBot = document.createElement("div");
+        msgBot.className = "message bot";
+        msgBot.innerText = data.message;
+        chat.appendChild(msgBot);
         chat.scrollTop = chat.scrollHeight;
 
     } catch (err) {
         console.error(err);
-        let messageBot = document.createElement("div");
-        messageBot.className = "message bot";
-        messageBot.innerText = "Erreur : impossible de générer le contenu.";
-        chat.appendChild(messageBot);
+        const msgBot = document.createElement("div");
+        msgBot.className = "message bot";
+        msgBot.innerText = "Erreur : impossible de générer le contenu.";
+        chat.appendChild(msgBot);
         chat.scrollTop = chat.scrollHeight;
     }
 }
 
-// Optionnel : envoyer avec la touche "Enter"
-document.getElementById("messageInput").addEventListener("keypress", function(e) {
-    if (e.key === "Enter") {
-        sendMessage();
+// 🔹 Envoyer avec bouton
+document.querySelector(".chat-input button").addEventListener("click", sendMessage);
+
+// 🔹 Envoyer avec Enter
+document.getElementById("messageInput").addEventListener("keypress", function(e){
+    if(e.key === "Enter") sendMessage();
+});
+
+// 🔹 Helper pour récupérer dernier message bot
+function getLastBotMessage() {
+    const chatBox = document.getElementById("chatBox");
+    const messages = chatBox.querySelectorAll(".message.bot");
+    const lastMessage = messages[messages.length - 1];
+    if (!lastMessage) return null;
+    return lastMessage.innerText;
+}
+
+// 🔹 Approuver contenu
+document.getElementById("approveBtn").addEventListener("click", async function(){
+    const lastMessage = getLastBotMessage();
+    if(!lastMessage) return alert("Aucun contenu à enregistrer");
+
+    try {
+        const res = await fetch("/validate_content", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({approved:true, content:lastMessage})
+        });
+        const data = await res.json();
+        alert(data.success ? "✅ Contenu enregistré !" : "❌ Erreur : " + data.error);
+    } catch(err){
+        console.error(err);
+        alert("Erreur serveur");
     }
 });
+
+// 🔹 Enregistrer en brouillon
+document.getElementById("draftBtn").addEventListener("click", async function(){
+    const lastMessage = getLastBotMessage();
+    if(!lastMessage) return alert("Aucun contenu à enregistrer");
+
+    try {
+        const res = await fetch("/validate_content", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({approved:false, content:lastMessage})
+        });
+        const data = await res.json();
+        alert(data.success ? "📝 Enregistré en brouillon !" : "Erreur");
+    } catch(err){
+        console.error(err);
+        alert("Erreur serveur");
+    }
+});
+
+// 🔹 Modifier → récupère le texte original pour le rééditer
+document.getElementById("modifyBtn").addEventListener("click", function(){
+    if(!originalInput) return alert("Aucun texte original à modifier");
+    document.getElementById("messageInput").value = originalInput;
+});
+
+// 🔹 Brouillons → voir tous les brouillons
+document.getElementById("showDraftsBtn").addEventListener("click", async function(){
+    try{
+        const res = await fetch("/api/contenus");
+        const data = await res.json();
+        const drafts = data.data.filter(c => c.statut === "brouillon");
+
+        const container = document.getElementById("draftsContainer");
+        container.innerHTML = "";
+        if(drafts.length === 0) return container.innerHTML = "<p>Aucun brouillon</p>";
+
+        drafts.forEach(d=>{
+            const div = document.createElement("div");
+            div.className = "card p-2 mb-2";
+            div.innerHTML = `
+                <strong>${d.titre}</strong><br>
+                <small>${d.date_creation}</small><br>
+                <button class="btn btn-sm btn-primary mt-2" onclick="loadDraft('${d.id}')">
+                    Ouvrir
+                </button>
+            `;
+            container.appendChild(div);
+        });
+    }catch(err){
+        console.error(err);
+        alert("Erreur chargement brouillons");
+    }
+});
+
+// 🔹 Charger brouillon dans chat
+function loadDraft(draftId){
+    fetch("/api/contenus")
+        .then(res => res.json())
+        .then(data => {
+            const draft = data.data.find(d => d.id == draftId);
+            if(!draft) return alert("Brouillon introuvable");
+
+            // Mettre le contenu initial dans l'input pour modification
+            document.getElementById("messageInput").value = draft.original_input || draft.description;
+        })
+        .catch(err => console.error(err));
+}
+
 </script>
+    </div>
 {% endblock %}
