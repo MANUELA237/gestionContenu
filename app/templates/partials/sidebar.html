@@ -1,3 +1,4 @@
+
 <nav class="sidebar">
 
     <div class="content-logo">
@@ -20,6 +21,8 @@
             </a>
         </li>
 
+
+
     <li class="nav-item">
     <a href="{{ url_for('main.contenus') }}">
         <i class="fas fa-file-export"></i>
@@ -27,17 +30,18 @@
     </a>
 </li>
 
+
         <li class="nav-item">
-            <a href="#">
+            <a href="{{ url_for('main.facebook_posts') }}">
                 <i class="fas fa-chart-line"></i>
-                <span>Statistiques</span>
+                <span>Statistiques des contenus publies</span>
             </a>
         </li>
 
         <li class="nav-item">
-            <a href="#">
+            <a href="{{ url_for('main.rapports') }}">
                 <i class="fas fa-comments"></i>
-                <span>Commentaires</span>
+                <span>Rapports</span>
             </a>
         </li>
 

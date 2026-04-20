@@ -1,144 +1,172 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Les contenus publiés</h2>
 
-    <table id="contenusTable" class="table table-bordered table-striped">
-        <thead style="background-color: orange; color: white;">
-            <tr>
-                <th>ID</th>
-                <th>Titre</th>
-                <th>Description</th>
-                <th>Date</th>
-                <th>Statut</th>
-                <th>Image</th>
-                <th>Auteur ID</th>
-                <th>Action</th>
-            </tr>
-        </thead>
+<div class="container py-4">
 
-        <tbody>
-            {% for c in contenus %}
-            <tr id="row-{{ c.id }}">
-                <td>{{ c.id }}</td>
+    <!-- 🔥 CARD CENTRÉE -->
+    <div class="card shadow-lg border-0 mx-auto contenu-card">
 
-                <!-- 🔹 Titre reformulé uniquement -->
-                <td>{{ c.titre }}</td>
+        <!-- HEADER -->
+        <div class="card-header bg-white border-0 text-center py-3">
+            <h3 class="mb-0 fw-bold">📄 Contenus publiés</h3>
+        </div>
 
-                <!-- 🔹 Description complète -->
-               <td>
-    <span class="short-text">
-        {{ c.description.split()[:30] | join(' ') }}...
-    </span>
+        <!-- BODY -->
+        <div class="card-body">
 
-    <span class="full-text" style="display:none;">
-        {{ c.description }}
-    </span>
+            <div class="table-responsive">
 
-    <br>
-    <button class="btn btn-link p-0" onclick="toggleText(this)">
-        Voir plus
-    </button>
-</td>
+                <table id="contenusTable" class="table table-hover align-middle mb-0">
 
-                <td>
-                    {% if c.date_creation %}
-                        {{ c.date_creation.strftime('%d/%m/%Y %H:%M') }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Titre</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Image</th>
+                            <th>Auteur</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
 
-                <td>{{ c.statut }}</td>
+                    <tbody>
+                        {% for c in contenus %}
+                        <tr id="row-{{ c.id }}">
 
-                <td>
-                    {% if c.image_url %}
-                        <img src="{{ c.image_url }}" alt="Image" style="width: 80px; height: auto;">
-                    {% else %}
-                        -
-                    {% endif %}
-                </td>
+                            <td>{{ c.id }}</td>
+                            <td class="fw-semibold">{{ c.titre }}</td>
 
-                <td>{{ c.auteur_id }}</td>
+                            <td>
+                                <span>
+                                    {{ c.description.split()[:25] | join(' ') }}...
+                                </span>
+                                <br>
+                                <a href="{{ url_for('main.detail_contenu', id=c.id) }}" class="btn btn-link p-0">
+                                    Voir plus
+                                </a>
+                            </td>
 
-                <td>
-                    <button class="btn btn-danger btn-sm" onclick="supprimerContenu({{ c.id }})">
-                        🗑 Supprimer
-                    </button>
+                            <td>
+                                {% if c.date_creation %}
+                                    {{ c.date_creation.strftime('%d/%m/%Y %H:%M') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
 
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="8" class="text-center text-danger">
-                    Aucun contenu publié
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ c.statut }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if c.image_url %}
+                                    <img src="{{ c.image_url }}" class="img-thumbnail" style="width:70px;">
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                          <td>{{ c.auteur.nom if c.auteur else 'Inconnu' }}</td>
+
+                            <td>
+                                <button class="btn btn-danger btn-sm"
+                                        onclick="supprimerContenu({{ c.id }})">
+                                    🗑
+                                </button>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
 {% endblock %}
 
 {% block scripts %}
+
+<!-- 🔥 BOOTSTRAP 5 DATATABLE -->
+<link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
 <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
 
 <script>
 $(document).ready(function () {
+
     $('#contenusTable').DataTable({
-        "order": [[0, "desc"]],
-        "language": {
-            "search": "Rechercher :",
-            "lengthMenu": "Afficher _MENU_ éléments",
-            "info": "Affichage de _START_ à _END_ sur _TOTAL_ éléments",
-            "paginate": {
-                "previous": "Précédent",
-                "next": "Suivant"
-            }
+        pageLength: 5,
+        lengthMenu: [5, 10, 25, 50],
+        order: [[0, "desc"]],
+        language: {
+            search: "🔍 Rechercher :",
+            lengthMenu: "Afficher _MENU_",
+            info: "Affichage _START_ à _END_ sur _TOTAL_",
+            paginate: {
+                previous: "←",
+                next: "→"
+            },
+            zeroRecords: "Aucun contenu trouvé"
         }
     });
+
 });
 
-// 🔴 Suppression
+// 🔴 DELETE
 function supprimerContenu(id) {
     if (!confirm("Supprimer ce contenu ?")) return;
 
     fetch("/supprimer_contenu/" + id, { method: "DELETE" })
         .then(res => res.json())
         .then(data => {
-            if (data.success) document.getElementById("row-" + id).remove();
-            else alert("Erreur lors de la suppression");
+            if (data.success) {
+                document.getElementById("row-" + id).remove();
+            } else {
+                alert("Erreur lors de la suppression");
+            }
         });
 }
-
-
-    function toggleText(button) {
-    const td = button.parentElement;
-    const shortText = td.querySelector('.short-text');
-    const fullText = td.querySelector('.full-text');
-
-    if (fullText.style.display === "none") {
-        fullText.style.display = "inline";
-        shortText.style.display = "none";
-        button.innerText = "Voir moins";
-    } else {
-        fullText.style.display = "none";
-        shortText.style.display = "inline";
-        button.innerText = "Voir plus";
-    }
-}
-
-
-    function modifierContenu(description) {
-    // stocker temporairement
-    localStorage.setItem("contenu_a_modifier", description);
-
-    // redirection vers page création
-    window.location.href = "/creation";
-}
-
 </script>
+
+<style>
+/* 🔥 BACKGROUND PAGE */
+body {
+    background: #eef1f5;
+}
+
+/* 🔥 CARD CENTRÉE + FOND BLANC FONCÉ */
+.contenu-card {
+    max-width: 1200px;
+    background: #ffffff;
+    border-radius: 14px;
+}
+
+/* 🔥 TABLE CLEAN */
+table.dataTable {
+    border-collapse: collapse !important;
+}
+
+#contenusTable th {
+    border-bottom: 2px solid #dee2e6 !important;
+}
+
+#contenusTable tbody tr:hover {
+    background: #f5f7fa;
+}
+</style>
+
 {% endblock %}

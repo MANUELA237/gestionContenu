@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="p-4 rounded"
+         style="background-color:#fff8f0; border:1px solid #f58d08; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+
+        <!-- TITRE -->
+        <h2 id="titreText">{{ contenu.titre }}</h2>
+
+        <input type="text"
+               id="titreEdit"
+               class="form-control mb-2"
+               style="display:none;"
+               value="{{ contenu.titre }}">
+
+        <!-- DATE -->
+        <p class="text-muted">
+            {{ contenu.date_creation.strftime('%d/%m/%Y %H:%M') if contenu.date_creation else "-" }}
+        </p>
+
+        <hr>
+
+        <!-- DESCRIPTION -->
+        <p id="descriptionText" style="white-space: pre-line;">
+            {{ contenu.description }}
+        </p>
+
+        <textarea id="descriptionEdit"
+                  class="form-control"
+                  style="display:none;"
+                  rows="8">{{ contenu.description }}</textarea>
+
+        <!-- ACTIONS -->
+        <div class="d-flex align-items-center justify-content-between mt-3">
+
+            <!-- 🔥 bouton modifier (orange) -->
+            <button id="editBtn"
+                    class="btn btn-orange"
+                    onclick="activerEdition()">
+                ✏️ Modifier
+            </button>
+
+        </div>
+
+        <!-- IMAGE -->
+        <div class="d-flex justify-content-end mt-3">
+
+            <div class="rounded-circle border border-dark d-flex align-items-center justify-content-center"
+                 style="width:120px;height:120px;border-style:dashed;position:relative;">
+
+                <input type="file"
+                       id="imageUpload"
+                       accept="image/*"
+                       hidden
+                       onchange="previewImage(event)">
+
+                <button type="button"
+                        class="btn w-100 h-100 bg-transparent border-0"
+                        onclick="document.getElementById('imageUpload').click();">
+                    + Ajouter<br>une image
+                </button>
+
+                <img id="previewImg"
+                     style="position:absolute;width:100%;height:100%;object-fit:cover;display:none;">
+            </div>
+        </div>
+
+        <!-- BUTTONS SAVE -->
+        <button id="saveBtn"
+                class="btn btn-orange mt-3"
+                style="display:none;"
+                onclick="enregistrerModification({{ contenu.id }})">
+            💾 Enregistrer
+        </button>
+
+        <button id="cancelBtn"
+                class="btn btn-secondary mt-3"
+                style="display:none;"
+                onclick="annulerEdition()">
+            ❌ Annuler
+        </button>
+
+        <hr>
+
+        <!-- PUB -->
+        <h5>Publier sur :</h5>
+
+        <div class="d-flex gap-3 mt-3">
+
+            <button class="btn btn-outline-primary"
+                    onclick="publierFacebook({{ contenu.id }})">
+                Facebook
+            </button>
+
+            <button class="btn btn-outline-info"
+                    onclick="publierTwitter({{ contenu.id }})">
+                Twitter
+            </button>
+
+            <button class="btn btn-outline-secondary"
+                    onclick="publierLinkedIn({{ contenu.id }})">
+                LinkedIn
+            </button>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+function activerEdition() {
+    document.getElementById("descriptionText").style.display = "none";
+    document.getElementById("descriptionEdit").style.display = "block";
+
+    document.getElementById("titreText").style.display = "none";
+    document.getElementById("titreEdit").style.display = "block";
+
+    document.getElementById("editBtn").style.display = "none";
+    document.getElementById("saveBtn").style.display = "inline-block";
+    document.getElementById("cancelBtn").style.display = "inline-block";
+}
+
+function annulerEdition() {
+    document.getElementById("descriptionEdit").style.display = "none";
+    document.getElementById("descriptionText").style.display = "block";
+
+    document.getElementById("titreEdit").style.display = "none";
+    document.getElementById("titreText").style.display = "block";
+
+    document.getElementById("editBtn").style.display = "inline-block";
+    document.getElementById("saveBtn").style.display = "none";
+    document.getElementById("cancelBtn").style.display = "none";
+}
+
+function enregistrerModification(id) {
+
+    const titre = document.getElementById("titreEdit").value.trim();
+    const description = document.getElementById("descriptionEdit").value.trim();
+
+    fetch("/modifier_contenu/" + id, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            titre: titre,
+            description: description
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.success) {
+            document.getElementById("titreText").innerText = titre;
+            document.getElementById("descriptionText").innerText = description;
+
+            annulerEdition();
+            alert("✅ Contenu modifié avec succès");
+        } else {
+            alert(data.error || "❌ Erreur modification");
+        }
+    });
+}
+
+/* IMAGE */
+function previewImage(event) {
+    const preview = document.getElementById("previewImg");
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+}
+
+/* FACEBOOK */
+function publierFacebook(id) {
+    envoyerPublication(id);
+}
+
+/* TWITTER */
+function publierTwitter(id) {
+    alert("Publication Twitter (à connecter API)");
+}
+
+/* LINKEDIN */
+function publierLinkedIn(id) {
+    alert("Publication LinkedIn (à connecter API)");
+}
+
+/* ENVOI GLOBAL */
+function envoyerPublication(id) {
+
+    const file = document.getElementById("imageUpload").files[0];
+
+    const formData = new FormData();
+    formData.append("titre", document.getElementById("titreText").innerText);
+    formData.append("description", document.getElementById("descriptionText").innerText);
+
+    if (file) formData.append("image", file);
+
+    fetch("/publier_facebook/" + id, {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("✅ Publication réussie !");
+        } else {
+            alert(data.error || "❌ Erreur publication");
+        }
+    });
+}
+
+</script>
+
+<style>
+.btn-orange {
+    background-color: #f58d08 !important;
+    color: white !important;
+    border: none;
+}
+
+.btn-orange:hover {
+    background-color: #d97706 !important;
+}
+</style>
+
+{% endblock %}

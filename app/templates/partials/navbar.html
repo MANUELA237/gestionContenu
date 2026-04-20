@@ -1,40 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
-
-
-
 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm px-4">
-    <div class="container-fluid">
 
-        <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link" href="#">Accueil</a></li>
-            <li class="nav-item"><a class="nav-link" href="#">Notifications</a></li>
-            <li class="nav-item"><a class="nav-link" href="#">A propos</a></li>
-        </ul>
+    <div class="container-fluid d-flex align-items-center">
 
-        <div class="d-flex align-items-center">
-            <input type="text" class="form-control rounded-pill me-3" placeholder="Recherche">
+        <!-- GAUCHE -->
+        <div style="width: 150px;"></div>
+
+        <!-- CENTRE -->
+        <div class="flex-grow-1 d-flex justify-content-center">
+            <input type="text"
+                   class="form-control rounded-pill"
+                   style="max-width:300px;"
+                   placeholder="Recherche">
+        </div>
+
+        <!-- DROITE -->
+        <div class="d-flex align-items-center gap-3">
+
+            {% if current_user.is_authenticated %}
+                <span class="fw-semibold text-dark">
+                    {{ current_user.nom }}
+                </span>
+            {% endif %}
 
             <div class="dropdown">
-                <button class="btn" data-bs-toggle="dropdown">
-                    <i class="fas fa-user-circle fa-2x"></i>
+
+                <button class="btn p-0 border-0 shadow-none bg-transparent text-dark"
+                        data-bs-toggle="dropdown"
+                        style="outline: none !important; box-shadow: none !important;">
+
+                    <i class="fas fa-user-circle fa-2x text-dark"></i>
+
                 </button>
 
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#">Profil</a></li>
-                    <li><a class="dropdown-item" href="#">Paramètres</a></li>
-                    <li><hr></li>
-                    <li><a class="dropdown-item text-danger" href="#">Déconnexion</a></li>
+
+                    <li>
+                        <a class="dropdown-item" href="#">Profil</a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item" href="#">Paramètres</a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a class="dropdown-item text-danger"
+                           href="{{ url_for('main.logout') }}">
+                            Déconnexion
+                        </a>
+                    </li>
+
                 </ul>
+
             </div>
+
         </div>
 
     </div>
+
 </nav>
-</body>
-</html>

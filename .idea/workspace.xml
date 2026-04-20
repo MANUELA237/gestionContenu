@@ -5,14 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="09ce346f-365c-4032-ac87-859ae75f643c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/app/templates/contenus.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/facebook_posts.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/imprimer_rapport.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/rapports.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/routes.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/css/creation.css" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/css/creation.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/static/css/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/css/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/contenus.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/contenus.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/templates/creation.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/creation.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/dashboard.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/partials/navbar.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/partials/navbar.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/templates/partials/sidebar.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/partials/sidebar.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -47,7 +51,7 @@
     &quot;Python.run.executor&quot;: &quot;Run&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;app1&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/Doriane/gestionContenu&quot;
   }
 }</component>

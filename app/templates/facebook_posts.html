@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Contenus publiés Facebook</h2>
+
+<div class="table-container">
+    <table id="postsTable" class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Aperçu</th>
+                <th>Vues</th>
+                <th>Commentaires</th>
+                <th>Interactions</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for post in posts %}
+            <tr id="row-{{ loop.index }}">
+                <td>
+                    <div class="post-preview">
+                        {% if post.full_picture %}
+                            <img src="{{ post.full_picture }}">
+                        {% else %}
+                            <div class="no-img">Aa</div>
+                        {% endif %}
+
+                        <div class="post-info">
+                            <span class="post-title">
+                                {{ post.message | truncate(40) if post.message else "Aucun contenu" }}
+                            </span>
+                            <a href="{{ post.permalink_url }}" target="_blank">
+                                Voir Facebook
+                            </a>
+                        </div>
+                    </div>
+                </td>
+
+                <td>{{ post.views }}</td>
+                <td>{{ post.comment_count }}</td>
+                <td>{{ post.interaction_count }}</td>
+                <td>{{ post.created_time[:10] }}</td>
+
+                <!-- 🔥 BOUTON SUPPRIMER -->
+                <td>
+                    <button class="btn btn-danger btn-sm"
+                        onclick="deletePost('{{ post.permalink_url }}', {{ loop.index }})">
+                        🗑 Supprimer
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- DataTable -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#postsTable').DataTable({
+        "order": [[4, "desc"]],
+        "language": {
+            "search": "Rechercher :",
+            "lengthMenu": "Afficher _MENU_ lignes",
+            "info": "Affichage _START_ à _END_ sur _TOTAL_",
+            "paginate": {
+                "previous": "Précédent",
+                "next": "Suivant"
+            }
+        }
+    });
+});
+
+// 🔥 suppression (frontend + backend option)
+function deletePost(permalink, rowId) {
+    if (!confirm("Voulez-vous supprimer ce post ?")) return;
+
+    fetch("/delete_facebook_post", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            permalink: permalink
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById("row-" + rowId).remove();
+        } else {
+            alert("Erreur suppression");
+        }
+    })
+    .catch(err => alert("Erreur serveur"));
+}
+</script>
+
+<style>
+.table-container {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+}
+.post-preview {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.post-preview img, .no-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+}
+.no-img {
+    background: #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+.post-info {
+    display: flex;
+    flex-direction: column;
+}
+.post-title {
+    font-weight: 500;
+}
+</style>
+
+{% endblock %}

@@ -2,43 +2,46 @@
 
 {% block title %}Dashboard{% endblock %}
 
-{% block extra_css %}
-
-{% endblock %}
-
 {% block content %}
+
 <div class="row g-3 mb-4">
 
-
-
     <!-- CARTE FACEBOOK -->
-<div class="col-md-4">
-    <div class="stat-card">
-        <div class="d-flex align-items-center mb-2">
-            <div class="icon-circle bg-primary"><i class="fab fa-facebook-f"></i></div>
-            <h6 class="ms-2 mb-0 fw-bold">Facebook</h6>
-        </div>
-        <p>{{ followers }} abonnés</p>
-        <p>
-            Progression :
-            <span style="color: {{ 'green' if growth_percent >= 0 else 'red' }}">
-                {{ growth_percent | round(2) }}%
-            </span>
-        </p>
-    </div>
-</div>
-
-
-
-    <!-- CARTE INSTAGRAM -->
     <div class="col-md-4">
         <div class="stat-card">
             <div class="d-flex align-items-center mb-2">
-                <div class="icon-circle bg-dark"><i class="fab fa-instagram"></i></div>
-                <h6 class="ms-2 mb-0 fw-bold">Instagram</h6>
+                <div class="icon-circle bg-primary">
+                    <i class="fab fa-facebook-f"></i>
+                </div>
+                <h6 class="ms-2 mb-0 fw-bold">
+                    Facebook : {{ page_name }}
+                </h6>
             </div>
+
+            <p>{{ followers }} abonnés</p>
+
+            <p>
+                Progression :
+                <span style="color: {{ 'green' if growth_percent >= 0 else 'red' }}">
+                    {{ growth_percent | round(2) }}%
+                </span>
+            </p>
+        </div>
+    </div>
+
+    <!-- CARTE TWITTER -->
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center mb-2">
+                <div class="icon-circle bg-dark">
+                    <i class="fab fa-twitter"></i>
+                </div>
+                <h6 class="ms-2 mb-0 fw-bold">Twitter</h6>
+            </div>
+
             <p class="text-muted small mb-1">Nouveaux Likes</p>
             <h4 class="fw-bold">35000</h4>
+
             <div class="d-flex justify-content-between">
                 <span class="text-success fw-bold small">+50%</span>
                 <span class="badge-custom">+50%</span>
@@ -46,16 +49,19 @@
         </div>
     </div>
 
-
-    <!-- CARTE VUES DE SURFACE -->
+    <!-- CARTE VUES -->
     <div class="col-md-4">
         <div class="stat-card">
             <div class="d-flex align-items-center mb-2">
-                <div class="icon-circle bg-danger"><i class="fas fa-play"></i></div>
+                <div class="icon-circle bg-danger">
+                    <i class="fas fa-play"></i>
+                </div>
                 <h6 class="ms-2 mb-0 fw-bold">Vues de surface</h6>
             </div>
+
             <p class="text-muted small mb-1">Surface de Vues</p>
             <h4 class="fw-bold">11.11</h4>
+
             <div class="d-flex justify-content-between">
                 <span class="text-success fw-bold small">+20%</span>
                 <span class="badge-custom">+20%</span>
@@ -64,15 +70,18 @@
     </div>
 </div>
 
-
 <!-- GRAPHIQUES -->
 <div class="row g-3 mb-4">
+
+    <!-- GRAPHE INOV (remplace activité récente) -->
     <div class="col-md-6">
         <div class="activity-card">
-            <h6 class="fw-bold small mb-2">Activité Récente</h6>
-            <canvas id="recentActivityChart" height="100"></canvas>
+            <h6 class="fw-bold small mb-2">Publications INOV</h6>
+            <canvas id="inovPostsChart" height="100"></canvas>
         </div>
     </div>
+
+    <!-- STATISTIQUES -->
     <div class="col-md-6">
         <div class="activity-card">
             <h6 class="fw-bold small mb-2">Statistiques</h6>
@@ -81,63 +90,182 @@
     </div>
 </div>
 
-<!-- CONTENU & COMMENTAIRES -->
-<div class="row g-3">
+<!-- CONTENUS IA + COMMENTAIRES -->
+<div class="row g-3 mb-4">
+
+    <!-- CONTENUS IA -->
     <div class="col-md-6">
-        <div class="activity-card">
-            <h6 class="fw-bold border-bottom pb-2">Nouveau Contenu</h6>
-            <div class="mt-2">
-                <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2 bg-light">
-                    <span class="small fw-bold">Nouveau Contenu</span>
-                    <span class="small text-muted">Suivre le contenu</span>
+        <div class="activity-card h-100">
+            <h6 class="fw-bold border-bottom pb-2">Nouveaux contenus IA</h6>
+
+            <ul class="list-group list-group-flush small">
+                {% for c in contenus %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{{ url_for('main.contenus', id=c.id) }}"
+                       class="text-decoration-none text-dark w-100">
+
+                        <div class="d-flex justify-content-between w-100">
+                            <span class="text-truncate" style="max-width: 220px;">
+                                {{ c.titre if c.titre else "Sans titre" }}
+                            </span>
+
+                            <span class="text-muted small">
+                                {{ c.date_creation.strftime('%d/%m/%Y') if c.date_creation else '-' }}
+                            </span>
+                        </div>
+
+                    </a>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted text-center">
+                    Aucun contenu
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- COMMENTAIRES -->
+    <div class="col-md-6">
+        <div class="activity-card h-100">
+            <h6 class="fw-bold border-bottom pb-2">Commentaires Facebook</h6>
+
+            <div class="row">
+
+                <div class="col-6 border-end">
+                    <h6 class="small text-muted mb-2">Nom</h6>
+
+                    <table class="table table-sm table-borderless mb-0">
+                        <tbody>
+                        {% for c in commentaires[:5] %}
+                            <tr><td class="small fw-semibold">{{ c.nom }}</td></tr>
+                        {% else %}
+                            <tr><td class="text-muted small">Aucun nom</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
-                <div class="progress mb-2" style="height: 8px;">
-                    <div class="progress-bar" style="width: 70%"></div>
+
+                <div class="col-6 ps-3">
+                    <h6 class="small text-muted mb-2">Message</h6>
+
+                    <table class="table table-sm table-borderless mb-0">
+                        <tbody>
+                        {% for c in commentaires[:5] %}
+                            <tr>
+                                <td class="small text-muted">
+                                    {{ c.message.split()[:5] | join(' ') }}...
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td class="text-muted small">Aucun message</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+
                 </div>
-                <p class="small text-muted mb-0">Commentaires récents...</p>
+
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="activity-card">
-            <h6 class="fw-bold border-bottom pb-2">Commentaires</h6>
-            <table class="table table-sm table-borderless mt-2 mb-0">
-                <thead>
-                    <tr class="small text-muted"><th>Nom + Prénom</th><th>Message</th></tr>
-                </thead>
-                <tbody>
-                    <tr class="small border-bottom">
-                        <td><i class="fas fa-user-circle me-1"></i> Indie Love</td>
-                        <td>Superbe plateforme !</td>
-                    </tr>
-                    <tr class="small">
-                        <td><i class="fas fa-user-circle me-1"></i> peyebouo </td>
-                        <td>Analyse des données en cours.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
 </div>
+
 {% endblock %}
 
+---
+
 {% block scripts %}
+
 <script>
 const chartOptions = {
     plugins: { legend: { display: false } },
-    scales: { y: { display: false }, x: { ticks: { font: { size: 9 } } } }
+    scales: {
+        y: { display: false },
+        x: { ticks: { font: { size: 9 } } }
+    }
 };
 
-new Chart(document.getElementById('recentActivityChart'), {
+/* 📊 STATISTIQUES */
+new Chart(document.getElementById('statistiquesChart'), {
     type: 'line',
-    data: { labels: ['1h', '10m', '4m', '29 jan'], datasets: [{ data: [15, 28, 12, 35], borderColor: '#f7931e', tension: 0.4, fill: true, backgroundColor: 'rgba(36, 65, 179, 0.1)' }] },
+    data: {
+        labels: ['Jan', 'Fev', 'Mar', 'Avr'],
+        datasets: [{
+            data: [10, 25, 45, 65],
+            borderColor: '#f7931e',
+            borderWidth: 2
+        }]
+    },
     options: chartOptions
 });
 
-new Chart(document.getElementById('statistiquesChart'), {
+/* 📈 GRAPHE INOV POSTS */
+new Chart(document.getElementById('inovPostsChart'), {
     type: 'line',
-    data: { labels: ['Jan', 'Fev', 'Mar', 'Avr'], datasets: [{ data: [10, 25, 45, 65], borderColor: '#f7931e', borderWidth: 2 }] },
+    data: {
+        labels: [
+            {% for p in posts %}
+                "{{ p.date[:10] }}",
+            {% endfor %}
+        ],
+        datasets: [{
+            label: 'Vues publications INOV',
+            data: [
+                {% for p in posts %}
+                    {{ p.views }},
+                {% endfor %}
+            ],
+            borderColor: '#f7931e',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true,
+            backgroundColor: 'rgba(36, 65, 179, 0.1)'
+        }]
+    },
     options: chartOptions
 });
 </script>
+
+<script>
+const labels = [
+    {% for p in posts %}
+        "{{ p.date }}",
+    {% endfor %}
+];
+
+const data = [
+    {% for p in posts %}
+        {{ p.views }},
+    {% endfor %}
+];
+
+if (labels.length > 0) {
+
+    new Chart(document.getElementById('inovPostsChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Publications INOV',
+                data: data,
+                borderColor: '#f7931e',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+                backgroundColor: 'rgba(36, 65, 179, 0.1)'
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+} else {
+    console.log("Aucune donnée INOV disponible");
+}
+</script>
+
 {% endblock %}
