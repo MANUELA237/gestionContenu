@@ -35,7 +35,6 @@
         <!-- ACTIONS -->
         <div class="d-flex align-items-center justify-content-between mt-3">
 
-            <!-- 🔥 bouton modifier (orange) -->
             <button id="editBtn"
                     class="btn btn-orange"
                     onclick="activerEdition()">
@@ -180,7 +179,29 @@ function previewImage(event) {
 
 /* FACEBOOK */
 function publierFacebook(id) {
-    envoyerPublication(id);
+
+    const file = document.getElementById("imageUpload").files[0];
+    const formData = new FormData();
+
+    if (file) formData.append("image", file);
+
+    fetch("/publier_facebook/" + id, {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if (data.success) {
+            alert("✅ Publication réussie !");
+        } else {
+            alert(data.error || "⛔ Publication bloquée");
+        }
+
+    })
+    .catch(() => {
+        alert("❌ Erreur serveur");
+    });
 }
 
 /* TWITTER */
@@ -191,31 +212,6 @@ function publierTwitter(id) {
 /* LINKEDIN */
 function publierLinkedIn(id) {
     alert("Publication LinkedIn (à connecter API)");
-}
-
-/* ENVOI GLOBAL */
-function envoyerPublication(id) {
-
-    const file = document.getElementById("imageUpload").files[0];
-
-    const formData = new FormData();
-    formData.append("titre", document.getElementById("titreText").innerText);
-    formData.append("description", document.getElementById("descriptionText").innerText);
-
-    if (file) formData.append("image", file);
-
-    fetch("/publier_facebook/" + id, {
-        method: "POST",
-        body: formData
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            alert("✅ Publication réussie !");
-        } else {
-            alert(data.error || "❌ Erreur publication");
-        }
-    });
 }
 
 </script>
@@ -231,5 +227,4 @@ function envoyerPublication(id) {
     background-color: #d97706 !important;
 }
 </style>
-
 {% endblock %}

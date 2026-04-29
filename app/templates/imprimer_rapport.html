@@ -9,6 +9,17 @@
 
 <body>
 
+{% if request.args.get('export') == '1' %}
+   <div class="pdf-date-right">
+        {{ date_periode }}<br>
+        Douala, le {{ current_date }}
+    </div>
+
+{% endif %}
+
+
+
+
 <!-- 🔙 Retour -->
 {% if request.args.get('export') != '1' %}
 <a href="{{ url_for('main.dashboard') }}" style="text-decoration: none;">
@@ -246,6 +257,117 @@ new Chart(ctx, {
     size: A4;
     margin: 10mm;
 }
-    </style>
+
+
+body {
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    margin: 25px;
+    width: 100%;
+    line-height: 1.7;
+}
+
+.container {
+    width: 100%;
+    max-width: 100%;
+}
+
+.pdf-header {
+    width: 100%;
+    margin-bottom: 45px;
+}
+
+.pdf-date {
+    text-align: right;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+.pdf-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    text-transform: uppercase;
+    line-height: 1.8;
+    margin-bottom: 40px;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 40px;
+    gap: 12px;
+}
+
+.stat-box {
+    width: 23%;
+    border: 1px solid #ccc;
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.stat-box strong {
+    font-size: 24px;
+}
+
+h3 {
+    font-size: 18px;
+    margin-top: 25px;
+    margin-bottom: 18px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 35px;
+}
+
+table th,
+table td {
+    border: 1px solid #ccc;
+    padding: 14px;
+    font-size: 14px;
+    vertical-align: top;
+}
+
+table th {
+    background: #f2f2f2;
+    font-size: 15px;
+}
+
+tr {
+    height: 48px;
+}
+
+
+.pdf-date-block {
+    text-align: right;
+    font-size: 14px;
+    margin-bottom: 30px;
+    line-height: 1.8;
+}
+
+
+.pdf-date-block {
+    position: relative;
+    width: 100%;
+    margin-bottom: 25px;
+    padding-top: 5px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* 🔥 force la date à rester visible dans la page A4 */
+.pdf-date-right {
+    position: absolute;
+    right: 0;
+    top: 0;
+    text-align: right;
+}
+
+
+</style>
 </body>
 </html>

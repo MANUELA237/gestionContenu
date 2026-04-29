@@ -4,15 +4,12 @@
 
 <div class="container py-4">
 
-    <!-- 🔥 CARD CENTRÉE -->
     <div class="card shadow-lg border-0 mx-auto contenu-card">
 
-        <!-- HEADER -->
         <div class="card-header bg-white border-0 text-center py-3">
             <h3 class="mb-0 fw-bold">📄 Contenus publiés</h3>
         </div>
 
-        <!-- BODY -->
         <div class="card-body">
 
             <div class="table-responsive">
@@ -28,6 +25,8 @@
                             <th>Statut</th>
                             <th>Image</th>
                             <th>Auteur</th>
+                            <th>Validation Admin</th>
+                            <th>Validation Département</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -36,7 +35,8 @@
                         {% for c in contenus %}
                         <tr id="row-{{ c.id }}">
 
-                            <td>{{ c.id }}</td>
+                            <td class="text-center">{{ c.id }}</td>
+
                             <td class="fw-semibold">{{ c.titre }}</td>
 
                             <td>
@@ -49,7 +49,7 @@
                                 </a>
                             </td>
 
-                            <td>
+                            <td class="text-center">
                                 {% if c.date_creation %}
                                     {{ c.date_creation.strftime('%d/%m/%Y %H:%M') }}
                                 {% else %}
@@ -57,13 +57,13 @@
                                 {% endif %}
                             </td>
 
-                            <td>
+                            <td class="text-center">
                                 <span class="badge bg-secondary">
                                     {{ c.statut }}
                                 </span>
                             </td>
 
-                            <td>
+                            <td class="text-center">
                                 {% if c.image_url %}
                                     <img src="{{ c.image_url }}" class="img-thumbnail" style="width:70px;">
                                 {% else %}
@@ -71,13 +71,36 @@
                                 {% endif %}
                             </td>
 
-                          <td>{{ c.auteur.nom if c.auteur else 'Inconnu' }}</td>
+                            <td>{{ c.auteur.nom if c.auteur else 'Inconnu' }}</td>
 
-                            <td>
+                            <td class="text-center">
+                                {% if c.validation_admin %}
+                                    <span class="badge bg-success">Validé</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">En attente</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                {% if c.validation_departement %}
+                                    <span class="badge bg-success">Validé</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">En attente</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+
                                 <button class="btn btn-danger btn-sm"
                                         onclick="supprimerContenu({{ c.id }})">
                                     🗑
                                 </button>
+
+                                <button class="btn btn-success btn-sm"
+                                        onclick="validation({{ c.id }})">
+                                    ✅
+                                </button>
+
                             </td>
 
                         </tr>
@@ -96,9 +119,9 @@
 
 {% endblock %}
 
+
 {% block scripts %}
 
-<!-- 🔥 BOOTSTRAP 5 DATATABLE -->
 <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -109,53 +132,82 @@
 $(document).ready(function () {
 
     $('#contenusTable').DataTable({
+        responsive: true,
+        autoWidth: false,
         pageLength: 5,
-        lengthMenu: [5, 10, 25, 50],
+        lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Tout"]],
         order: [[0, "desc"]],
+
+        columnDefs: [
+            { targets: "_all", className: "align-middle" },
+            { targets: [0, 3, 7, 8, 9], className: "text-center" }
+        ],
+
         language: {
-            search: "🔍 Rechercher :",
-            lengthMenu: "Afficher _MENU_",
-            info: "Affichage _START_ à _END_ sur _TOTAL_",
+            search: "",
+            searchPlaceholder: "🔍 Rechercher un contenu...",
+            lengthMenu: "Afficher _MENU_ lignes",
+            info: "Affichage de _START_ à _END_ sur _TOTAL_ contenus",
+            infoEmpty: "Aucun contenu disponible",
+            zeroRecords: "Aucun contenu trouvé",
             paginate: {
-                previous: "←",
-                next: "→"
-            },
-            zeroRecords: "Aucun contenu trouvé"
-        }
+                first: "Premier",
+                last: "Dernier",
+                next: "→",
+                previous: "←"
+            }
+        },
+
+        dom:
+            "<'row mb-3'<'col-md-6'l><'col-md-6'f>>" +
+            "<'row'<'col-12'tr>>" +
+            "<'row mt-3'<'col-md-5'i><'col-md-7'p>>"
     });
 
 });
 
-// 🔴 DELETE
 function supprimerContenu(id) {
-    if (!confirm("Supprimer ce contenu ?")) return;
+    console.log("Suppression ID :", id);
 
-    fetch("/supprimer_contenu/" + id, { method: "DELETE" })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById("row-" + id).remove();
-            } else {
-                alert("Erreur lors de la suppression");
-            }
-        });
+    if (!confirm("Supprimer ce contenu ?")) {
+        return;
+    }
+
+    fetch("/supprimer_contenu/" + id, {
+        method: "DELETE"
+    })
+    .then(response => {
+        console.log("Réponse serveur :", response);
+        return response.json();
+    })
+    .then(data => {
+        console.log("Data :", data);
+
+        if (data.success) {
+            document.getElementById("row-" + id).remove();
+            alert("Contenu supprimé");
+        } else {
+            alert(data.message || "Erreur suppression");
+        }
+    })
+    .catch(error => {
+        console.error("Erreur JS :", error);
+        alert("Erreur JavaScript");
+    });
 }
 </script>
 
 <style>
-/* 🔥 BACKGROUND PAGE */
 body {
     background: #eef1f5;
 }
 
-/* 🔥 CARD CENTRÉE + FOND BLANC FONCÉ */
 .contenu-card {
     max-width: 1200px;
     background: #ffffff;
     border-radius: 14px;
 }
 
-/* 🔥 TABLE CLEAN */
 table.dataTable {
     border-collapse: collapse !important;
 }
@@ -166,6 +218,21 @@ table.dataTable {
 
 #contenusTable tbody tr:hover {
     background: #f5f7fa;
+}
+
+.dataTables_filter input {
+    border-radius: 10px !important;
+    padding: 6px 10px !important;
+    border: 1px solid #ced4da !important;
+}
+
+.dataTables_length select {
+    border-radius: 8px !important;
+}
+
+.page-link {
+    border-radius: 8px;
+    margin: 0 2px;
 }
 </style>
 

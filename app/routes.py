@@ -11,23 +11,18 @@ import requests
 from flask_login import logout_user
 from flask import redirect, url_for
 
-
 main = Blueprint('main', __name__)
 
 # --- CLIENT OPENAI ---
 client = OpenAI(
-    api_key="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",
+    api_key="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",
     base_url="https://openrouter.ai/api/v1"
 )
-
-
 
 
 @main.route('/')
 def home():
     return redirect(url_for('main.login'))
-
-
 
 
 @main.route("/logout")
@@ -36,13 +31,10 @@ def logout():
     return redirect(url_for("main.login"))
 
 
-
-
 @main.route('/dashboard')
 def dashboard():
-
     page_id = "1073911515802942"
-    access_token = "EAAMNAnSWJiMBRSXZB9JAGxuhLOuUiEwDzHEpxfjOnc6LW3ZATuCwSyxWtAyvBNPlrcpZCfFUY1MZC75VhxMFgWKckdDHVrorTwzdtCq4k86EgaFJoTSTinw156azroix7UPlOaDZBUnCbOsYB8DFTCsY0EyDqYJh7nOiJwSLr0NcrO5yeS2noik2PxjX4yCZCkEANWmZB8E4YGtQL5GcWmyZCKWSLflWYMqkhnKZBS3wZD"
+    access_token = "EAAMNAnSWJiMBRQIFqRzCWP53dCccmnkAxyXNdGZAByf1QYVR3ZCB1KXgMUXI72l60eEb9Kh0ib8lTwAe6X9vvOT7XtJzYZAZBZA8sA7zGfuuYhOOU0nJW2xZBRa6hKqJSIvxJdHpdpjdvZCyf7bpuvT7TiyTrK3ZBKJaf6lZAlSCJPydsGOJ3aghbpBh4JPCYv6SwoZCzq0xFPXQ3aYTs1sJwdZCjxhEGonO0efWCZCFEq8M"
 
     followers = 0
     previous_followers = 1000
@@ -114,8 +106,8 @@ def dashboard():
     except Exception as e:
         print("Erreur API :", e)
 
-    contenus = Contenu.query.filter_by(auteur_id=current_user.id)\
-        .order_by(Contenu.date_creation.asc())\
+    contenus = Contenu.query.filter_by(auteur_id=current_user.id) \
+        .order_by(Contenu.date_creation.asc()) \
         .all()
 
     return render_template(
@@ -125,10 +117,8 @@ def dashboard():
         page_name=page_name,
         commentaires=commentaires,
         contenus=contenus,
-        posts=posts   # 🔥 IMPORTANT
+        posts=posts  # 🔥 IMPORTANT
     )
-
-
 
 
 @main.route('/login', methods=['GET', 'POST'])
@@ -143,8 +133,6 @@ def login():
         else:
             flash("Email ou mot de passe incorrect")
     return render_template('login.html')
-
-
 
 
 @main.route('/inscription', methods=['GET', 'POST'])
@@ -172,7 +160,6 @@ def inscription():
     return render_template('inscription.html')
 
 
-
 @main.route("/creation")
 def creation():
     contenus = Contenu.query.order_by(Contenu.date_creation.desc()).all()
@@ -183,11 +170,9 @@ def creation():
     )
 
 
-
 @main.route("/generate_content", methods=["POST"])
 @login_required
 def generate_content():
-
     # ✅ FormData
     user_message = request.form.get("message", "")
 
@@ -248,9 +233,6 @@ Réponds uniquement avec :
         return jsonify({"message": "Erreur serveur IA"}), 500
 
 
-
-
-
 @main.route("/validate_content", methods=["POST"])
 @login_required
 def validate_content():
@@ -261,8 +243,6 @@ def validate_content():
 
     if not content:
         return jsonify({"error": "Aucun contenu reçu"}), 400
-
-
 
     # Nettoyage complet
     content_clean = content
@@ -288,9 +268,6 @@ def validate_content():
     # Description
     description = "\n".join(lignes[1:]) if len(lignes) > 1 else ""
 
-
-
-
     try:
         nouveau = Contenu(
             titre=titre,
@@ -313,7 +290,6 @@ def validate_content():
         return jsonify({"error": "Erreur base de données"}), 500
 
 
-
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -325,8 +301,6 @@ def contenus():
     # Récupère tous les contenus de l'utilisateur depuis la base
     contenus = Contenu.query.filter_by(auteur_id=current_user.id).all()
     return render_template('contenus.html', contenus=contenus)
-
-
 
 
 @main.route('/contenu/<int:id>')
@@ -341,28 +315,44 @@ def detail_contenu(id):
     return render_template('detail_contenu.html', contenu=contenu)
 
 
-
-
-
 @main.route('/publier_facebook/<int:id>', methods=['POST'])
 @login_required
 def publier_facebook(id):
     contenu = Contenu.query.get_or_404(id)
 
+    # 🔒 sécurité auteur
     if contenu.auteur_id != current_user.id:
         return jsonify({"error": "Non autorisé"}), 403
 
+    # 🔍 IDENTIFICATION PRÉCISE (CORRECTEMENT PLACÉE)
+    if not contenu.validation_admin and not contenu.validation_departement:
+        return jsonify({
+            "success": False,
+            "error": "⛔ Publication bloquée : Admin ET Département n'ont pas encore  validé"
+        }), 403
+
+    if not contenu.validation_admin:
+        return jsonify({
+            "success": False,
+            "error": "⛔ Publication bloquée : validation ADMIN manquante"
+        }), 403
+
+    if not contenu.validation_departement:
+        return jsonify({
+            "success": False,
+            "error": "⛔ Publication bloquée : validation DÉPARTEMENT manquante"
+        }), 403
+
+    # 📌 Facebook config
     page_id = "1073911515802942"
-    access_token = "EAAMNAnSWJiMBRSXZB9JAGxuhLOuUiEwDzHEpxfjOnc6LW3ZATuCwSyxWtAyvBNPlrcpZCfFUY1MZC75VhxMFgWKckdDHVrorTwzdtCq4k86EgaFJoTSTinw156azroix7UPlOaDZBUnCbOsYB8DFTCsY0EyDqYJh7nOiJwSLr0NcrO5yeS2noik2PxjX4yCZCkEANWmZB8E4YGtQL5GcWmyZCKWSLflWYMqkhnKZBS3wZD"
+    access_token = "EAAMNAnSWJiMBRQIFqRzCWP53dCccmnkAxyXNdGZAByf1QYVR3ZCB1KXgMUXI72l60eEb9Kh0ib8lTwAe6X9vvOT7XtJzYZAZBZA8sA7zGfuuYhOOU0nJW2xZBRa6hKqJSIvxJdHpdpjdvZCyf7bpuvT7TiyTrK3ZBKJaf6lZAlSCJPydsGOJ3aghbpBh4JPCYv6SwoZCzq0xFPXQ3aYTs1sJwdZCjxhEGonO0efWCZCFEq8M"
 
     message = f"{contenu.titre}\n\n{contenu.description}"
 
-    # Vérifie si un fichier image est envoyé
     image = request.files.get("image")
 
     try:
         if image:
-
             url = f"https://graph.facebook.com/v18.0/{page_id}/photos"
             files = {"source": (image.filename, image.stream, image.mimetype)}
             payload = {
@@ -370,8 +360,8 @@ def publier_facebook(id):
                 "access_token": access_token
             }
             response = requests.post(url, files=files, data=payload)
+
         else:
-            # 📌 POST texte seulement
             url = f"https://graph.facebook.com/v18.0/{page_id}/feed"
             payload = {
                 "message": message,
@@ -386,13 +376,11 @@ def publier_facebook(id):
             contenu.statut = "publié"
             db.session.commit()
             return jsonify({"success": True})
-        else:
-            return jsonify({"error": result})
+
+        return jsonify({"success": False, "error": result}), 400
 
     except Exception as e:
-        return jsonify({"error": str(e)})
-
-
+        return jsonify({"success": False, "error": str(e)}), 500
 
 
 @main.route('/modifier_contenu/<int:id>', methods=['PUT'])
@@ -427,26 +415,32 @@ def modifier_contenu(id):
         return jsonify({"error": "Erreur serveur"}), 500
 
 
-
-
-
-
-@main.route('/supprimer_contenu/<int:contenu_id>', methods=['DELETE'])
+@main.route('/supprimer_contenu/<int:id>', methods=['DELETE'])
 @login_required
-def supprimer_contenu(contenu_id):
-    contenu = Contenu.query.get_or_404(contenu_id)
-
-    if contenu.auteur_id != current_user.id:
-        return jsonify({"error": "Action non autorisée"}), 403
+def supprimer_contenu(id):
+    contenu = Contenu.query.get_or_404(id)
 
     try:
+        planifs = Planification.query.filter_by(contenu_id=contenu.id).all()
+
+        for p in planifs:
+            db.session.delete(p)
+
         db.session.delete(contenu)
         db.session.commit()
+
         return jsonify({"success": True})
+
     except Exception as e:
         db.session.rollback()
-        print("Erreur DB :", e)
-        return jsonify({"error": "Erreur base de données"}), 500
+        print("Erreur suppression :", e)
+
+        return jsonify({
+            "success": False,
+            "message": str(e)
+        })
+
+
 
 
 
@@ -454,9 +448,7 @@ def supprimer_contenu(contenu_id):
 @main.route('/api/contenus')
 @login_required
 def api_contenus():
-
     contenus = Contenu.query.filter_by(auteur_id=current_user.id).all()
-
 
     data = []
     for c in contenus:
@@ -473,12 +465,10 @@ def api_contenus():
     return jsonify({"data": data})
 
 
-
-
 def get_facebook_posts():
     page_id = "1073911515802942"
 
-    access_token = "EAAMNAnSWJiMBRSXZB9JAGxuhLOuUiEwDzHEpxfjOnc6LW3ZATuCwSyxWtAyvBNPlrcpZCfFUY1MZC75VhxMFgWKckdDHVrorTwzdtCq4k86EgaFJoTSTinw156azroix7UPlOaDZBUnCbOsYB8DFTCsY0EyDqYJh7nOiJwSLr0NcrO5yeS2noik2PxjX4yCZCkEANWmZB8E4YGtQL5GcWmyZCKWSLflWYMqkhnKZBS3wZD"
+    access_token = "EAAMNAnSWJiMBRQIFqRzCWP53dCccmnkAxyXNdGZAByf1QYVR3ZCB1KXgMUXI72l60eEb9Kh0ib8lTwAe6X9vvOT7XtJzYZAZBZA8sA7zGfuuYhOOU0nJW2xZBRa6hKqJSIvxJdHpdpjdvZCyf7bpuvT7TiyTrK3ZBKJaf6lZAlSCJPydsGOJ3aghbpBh4JPCYv6SwoZCzq0xFPXQ3aYTs1sJwdZCjxhEGonO0efWCZCFEq8M"
 
     url = f"https://graph.facebook.com/v18.0/{page_id}/feed"
     params = {
@@ -489,7 +479,6 @@ def get_facebook_posts():
     try:
         response = requests.get(url, params=params)
         data = response.json()
-
 
         if "error" in data:
             print(f"--- ERREUR FACEBOOK API --- : {data['error'].get('message')}")
@@ -505,7 +494,6 @@ def get_facebook_posts():
                 for item in post['insights'].get('data', []):
                     if item['name'] == 'post_impressions_unique':
                         views = item['values'][0]['value']
-
 
             formatted_posts.append({
                 'message': post.get('message', 'Aucun texte'),
@@ -524,21 +512,15 @@ def get_facebook_posts():
         return []
 
 
-
-
-
 @main.route('/facebook_posts')
 @login_required
 def facebook_posts():
-
     posts = get_facebook_posts()
-
 
     if not posts:
         posts = []
 
     return render_template('facebook_posts.html', posts=posts)
-
 
 
 @main.route("/delete_facebook_post", methods=["POST"])
@@ -547,20 +529,18 @@ def delete_facebook_post():
     data = request.get_json()
     permalink = data.get("permalink")
 
-
     return jsonify({
         "success": True,
         "message": "Suppression simulée (Facebook API nécessite post_id)"
     })
 
 
-
 from datetime import datetime, timedelta
+
 
 @main.route("/rapports")
 @login_required
 def rapports():
-
     period = request.args.get("period", type=int)
     start_date = request.args.get("start_date")
     end_date = request.args.get("end_date")
@@ -636,12 +616,14 @@ def rapports():
     )
 
 
+from datetime import datetime
+from flask import request, render_template
+from flask_login import login_required, current_user
 
 
 @main.route("/rapports/print")
 @login_required
 def print_rapport():
-
     start_date = request.args.get("start_date")
     end_date = request.args.get("end_date")
 
@@ -682,8 +664,8 @@ def print_rapport():
         total_interactions += interactions
 
         filtered_posts.append({
-            "date": post_date,
-            "message": (p.get("message") or ""),
+            "date": post_date[:10] if post_date else "",
+            "message": p.get("message") or "",
             "views": views,
             "likes": interactions,
             "comments": comments
@@ -696,16 +678,40 @@ def print_rapport():
         "posts": len(filtered_posts)
     }
 
-
     contenus_ia = Contenu.query.filter_by(auteur_id=current_user.id).all()
+
+    # date du jour
+    current_date = datetime.now().strftime("%d/%m/%Y")
+
+    # conversion format français
+    def format_fr(date_str):
+        if not date_str:
+            return ""
+        return datetime.strptime(date_str, "%Y-%m-%d").strftime("%d/%m/%Y")
+
+    start_date_fr = format_fr(start_date) if start_date else ""
+    end_date_fr = format_fr(end_date) if end_date else ""
+
+    if start_date_fr and end_date_fr:
+        date_periode = f"Date du {start_date_fr} au {end_date_fr}"
+    elif start_date_fr:
+        date_periode = f"Date à partir du {start_date_fr}"
+    elif end_date_fr:
+        date_periode = f"Date jusqu’au {end_date_fr}"
+    else:
+        date_periode = "Toutes les dates"
+
+    # période choisie
+
+    date_periode = f"Date: du {start_date_fr} au {end_date_fr}"
 
     return render_template(
         "imprimer_rapport.html",
         posts=filtered_posts,
         stats=stats,
-        start_date=start_date,
-        end_date=end_date,
-        contenus=contenus_ia
+        contenus=contenus_ia,
+        current_date=current_date,
+        date_periode=date_periode
     )
 
 
@@ -720,13 +726,12 @@ from flask import request, make_response
 from flask_login import login_required
 from playwright.sync_api import sync_playwright
 
+
 @main.route('/export-facebook-pdf')
 @login_required
 def export_facebook_pdf():
-
     start_date = request.args.get('start_date')
     end_date = request.args.get('end_date')
-
 
     url = request.host_url + "rapports/print?export=1"
 
@@ -772,7 +777,7 @@ def export_facebook_pdf():
             print_background=True,
             scale=0.9,
             margin={
-                "top": "10mm",
+                "top": "25mm",
                 "bottom": "10mm",
                 "left": "10mm",
                 "right": "10mm"
@@ -786,3 +791,245 @@ def export_facebook_pdf():
     response.headers["Content-Disposition"] = "attachment; filename=rapport_facebook.pdf"
 
     return response
+
+
+from flask import request, render_template, flash, redirect, url_for
+from flask_login import login_required, current_user
+from app import db
+from app.models import Parametre
+
+
+@main.route("/parametres/facebook", methods=["GET", "POST"])
+@login_required
+def parametre():
+    param = Parametre.query.filter_by(user_id=current_user.id).first()
+
+    if not param:
+        param = Parametre(user_id=current_user.id)
+        db.session.add(param)
+        db.session.commit()
+
+    if request.method == "POST":
+        param.facebook_access_token = request.form.get("facebook_access_token")
+        param.facebook_page_id = request.form.get("facebook_page_id")
+        param.facebook_page_name = request.form.get("facebook_page_name")
+
+        param.theme_mode = request.form.get("theme_mode")
+        param.theme_color = request.form.get("theme_color")
+
+        param.language = request.form.get("language")
+        param.timezone = request.form.get("timezone")
+
+        param.email_notifications = bool(request.form.get("email_notifications"))
+        param.push_notifications = bool(request.form.get("push_notifications"))
+        param.two_factor = bool(request.form.get("two_factor"))
+        param.auto_backup = bool(request.form.get("auto_backup"))
+
+        db.session.commit()
+
+        flash("Paramètres enregistrés avec succès", "success")
+        return redirect(url_for("main.parametre"))
+
+    return render_template("parametre.html", param=param)
+
+
+from datetime import datetime
+from flask import render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from app import db
+from app.models import Contenu
+from app.models import Contenu, Planification
+from datetime import datetime
+
+
+@main.route('/planification', methods=['GET', 'POST'])
+@login_required
+def planification():
+    contenus_disponibles = Contenu.query.filter_by(auteur_id=current_user.id).all()
+
+    if request.method == 'POST':
+
+        contenu_id = request.form.get('contenu_id')
+        date_publication = request.form.get('date_publication')
+
+        if contenu_id and date_publication:
+            nouvelle_planification = Planification(
+                contenu_id=int(contenu_id),
+                date_programmee=datetime.strptime(
+                    date_publication,
+                    '%Y-%m-%dT%H:%M'
+                ),
+                statut='en_attente'
+            )
+
+            db.session.add(nouvelle_planification)
+            db.session.commit()
+
+            flash("Contenu programmé avec succès")
+
+        return redirect(url_for('main.planification'))
+
+    # récupérer toutes les planifications
+    planifications = Planification.query.join(Contenu).filter(
+        Contenu.auteur_id == current_user.id
+    ).order_by(Planification.date_programmee.asc()).all()
+
+    now = datetime.now()
+
+    # mise à jour des statuts
+    for p in planifications:
+        if p.date_programmee <= now and p.statut != 'publie':
+            p.statut = 'publie'
+
+    db.session.commit()
+
+    return render_template(
+        'planification.html',
+        contenus_disponibles=contenus_disponibles,
+        contenus_programmes=planifications,
+        now=now
+    )
+
+
+
+
+
+from datetime import datetime
+from app import db
+import requests
+
+
+def publier_sur_facebook(message, page_id, access_token):
+    url = f"https://graph.facebook.com/{page_id}/feed"
+
+    payload = {
+        "message": message,
+        "access_token": "EAAMNAnSWJiMBRQIFqRzCWP53dCccmnkAxyXNdGZAByf1QYVR3ZCB1KXgMUXI72l60eEb9Kh0ib8lTwAe6X9vvOT7XtJzYZAZBZA8sA7zGfuuYhOOU0nJW2xZBRa6hKqJSIvxJdHpdpjdvZCyf7bpuvT7TiyTrK3ZBKJaf6lZAlSCJPydsGOJ3aghbpBh4JPCYv6SwoZCzq0xFPXQ3aYTs1sJwdZCjxhEGonO0efWCZCFEq8M"
+    }
+
+    response = requests.post(url, data=payload)
+    data = response.json()
+
+    print("📤 Facebook response:", data)
+
+    return data
+
+
+def verifier_et_publier(app):
+    with app.app_context():
+        from .models import Planification, Parametre
+
+        now = datetime.now()
+
+        param = Parametre.query.first()
+        if not param:
+            print("❌ Paramètres Facebook manquants")
+            return
+
+        planifs = Planification.query.filter(
+            Planification.date_programmee <= now,
+            Planification.statut == "en_attente"
+        ).all()
+
+        print(f"📌 Planifications trouvées: {len(planifs)}")
+
+        for p in planifs:
+            try:
+                contenu = p.contenu
+
+                message = f"{contenu.titre}\n\n{contenu.description}"
+
+                result = publier_sur_facebook(
+                    message,
+                    param.facebook_page_id,
+                    param.facebook_access_token
+                )
+
+                if "id" in result:
+                    p.statut = "publie"
+                    contenu.statut = "publié"
+                    print("✅ Publication réussie Facebook ID:", result["id"])
+                else:
+                    p.statut = "erreur"
+                    print("❌ Échec publication:", result)
+
+            except Exception as e:
+                print("❌ Exception:", e)
+                p.statut = "erreur"
+
+        db.session.commit()
+
+
+
+@main.route('/validation/<int:contenu_id>', methods=['POST'])
+@login_required
+def validation(contenu_id):
+    contenu = Contenu.query.get_or_404(contenu_id)
+
+    url = "https://www.wasenderapi.com/api/send-message"
+    headers = {
+        "Authorization": "Bearer 7764daaa9bf7d130cff89494f22175ad7e68e50f4509427ec1a35ae851fc370d",
+        "Content-Type": "application/json"
+    }
+
+    data = {
+        "to": "+237671544111",
+        "text": f"""{contenu.description}
+
+👉 lire : http://192.168.8.54:5001/contenu/{contenu.id}"""
+    }
+
+    response = requests.post(url, json=data, headers=headers)
+    print(response.json())
+
+    return {"success": True}
+
+
+
+
+    @main.route('/validation_admin/<int:id>', methods=['POST'])
+    @login_required
+    def validation_admin(id):
+        contenu = Contenu.query.get_or_404(id)
+
+     # validation admin
+    contenu.validation_admin = True
+
+    # règle métier
+    contenu.update_statut()
+
+    db.session.commit()
+
+    return {"success": True}
+
+
+
+
+    @main.route('/validation_departement/<int:id>', methods=['POST'])
+    @login_required
+    def validation_departement(id):
+        contenu = Contenu.query.get_or_404(id)
+
+        # validation département
+        contenu.validation_departement = True
+
+        # règle métier
+        contenu.update_statut()
+
+        db.session.commit()
+
+        return {"success": True}
+
+    @main.route('/refuser/<int:id>', methods=['POST'])
+    @login_required
+    def refuser(id):
+        contenu = Contenu.query.get_or_404(id)
+
+        contenu.validation_admin = False
+        contenu.validation_departement = False
+
+        contenu.update_statut()
+
+        db.session.commit()
+
+        return {"success": True}

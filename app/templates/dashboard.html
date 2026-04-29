@@ -70,24 +70,16 @@
     </div>
 </div>
 
-<!-- GRAPHIQUES -->
+<!-- GRAPHIQUE INOV -->
 <div class="row g-3 mb-4">
 
-    <!-- GRAPHE INOV (remplace activité récente) -->
-    <div class="col-md-6">
+    <div class="col-md-12">
         <div class="activity-card">
             <h6 class="fw-bold small mb-2">Publications INOV</h6>
             <canvas id="inovPostsChart" height="100"></canvas>
         </div>
     </div>
 
-    <!-- STATISTIQUES -->
-    <div class="col-md-6">
-        <div class="activity-card">
-            <h6 class="fw-bold small mb-2">Statistiques</h6>
-            <canvas id="statistiquesChart" height="100"></canvas>
-        </div>
-    </div>
 </div>
 
 <!-- CONTENUS IA + COMMENTAIRES -->
@@ -172,59 +164,7 @@
 
 {% endblock %}
 
----
-
 {% block scripts %}
-
-<script>
-const chartOptions = {
-    plugins: { legend: { display: false } },
-    scales: {
-        y: { display: false },
-        x: { ticks: { font: { size: 9 } } }
-    }
-};
-
-/* 📊 STATISTIQUES */
-new Chart(document.getElementById('statistiquesChart'), {
-    type: 'line',
-    data: {
-        labels: ['Jan', 'Fev', 'Mar', 'Avr'],
-        datasets: [{
-            data: [10, 25, 45, 65],
-            borderColor: '#f7931e',
-            borderWidth: 2
-        }]
-    },
-    options: chartOptions
-});
-
-/* 📈 GRAPHE INOV POSTS */
-new Chart(document.getElementById('inovPostsChart'), {
-    type: 'line',
-    data: {
-        labels: [
-            {% for p in posts %}
-                "{{ p.date[:10] }}",
-            {% endfor %}
-        ],
-        datasets: [{
-            label: 'Vues publications INOV',
-            data: [
-                {% for p in posts %}
-                    {{ p.views }},
-                {% endfor %}
-            ],
-            borderColor: '#f7931e',
-            borderWidth: 2,
-            tension: 0.4,
-            fill: true,
-            backgroundColor: 'rgba(36, 65, 179, 0.1)'
-        }]
-    },
-    options: chartOptions
-});
-</script>
 
 <script>
 const labels = [

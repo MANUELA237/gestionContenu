@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Planification{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- FORMULAIRE -->
+    <div class="card shadow-lg border-0 mx-auto contenu-card mb-4">
+        <div class="card-header text-center bg-white">
+            <h3>📅 Planification des contenus</h3>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+
+                <div class="mb-3">
+                    <label>Contenus</label>
+                    <select name="contenu_id" class="form-select" required>
+                        <option disabled selected>Choisir un contenu</option>
+
+                        {% for c in contenus_disponibles %}
+                        <option value="{{ c.id }}">{{ c.titre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label>Date publication</label>
+                    <input type="datetime-local"
+                           name="date_publication"
+                           class="form-control"
+                           required>
+                </div>
+
+                <button class="btn btn-programmer">
+                    ⏰ Programmer
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- TITRE LISTE -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body d-flex justify-content-between">
+            <h5>📌 Contenus programmés</h5>
+            <span class="badge bg-warning">
+                {{ contenus_programmes|length }} contenus
+            </span>
+        </div>
+    </div>
+
+    <!-- LISTE DES PROGRAMMATIONS -->
+    <div class="row g-3">
+
+        {% for p in contenus_programmes %}
+
+        <div class="col-md-4">
+
+            <div class="card contenu-box shadow-sm h-100">
+
+                {% if p.contenu.image %}
+                <img src="{{ url_for('static', filename='uploads/' + p.contenu.image) }}"
+                     class="card-img-top"
+                     style="height: 220px; object-fit: cover;">
+                {% endif %}
+
+                <div class="card-body">
+
+                    <h6 class="fw-bold">{{ p.contenu.titre }}</h6>
+
+                    <p class="text-muted">
+                        ⏰ {{ p.date_programmee.strftime('%d/%m/%Y %H:%M') }}
+                    </p>
+
+                    {% if p.date_programmee <= now %}
+                        <span class="badge bg-success">Publié</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">En attente</span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<style>
+
+.contenu-card{
+    max-width:900px;
+    border-radius:15px;
+}
+
+.btn-programmer{
+    background:#ff7f00;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+.btn-programmer:hover{
+    background:#e67300;
+}
+
+.contenu-box{
+    border-radius:12px;
+    overflow:hidden;
+    transition:0.3s;
+}
+
+.contenu-box:hover{
+    transform:translateY(-5px);
+}
+
+</style>
+{% endblock %}
